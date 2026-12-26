@@ -5,7 +5,7 @@ Only localhost / private lab IPs / targets listed in config/scope.json
 with "authorized": true may be scanned. Public targets not in scope are refused.
 """
 from __future__ import annotations
-import argparse, hashlib, ipaddress, json, os, socket, ssl, sys, time
+import argparse, hashlib, ipaddress, json, os, platform, re, socket, ssl, subprocess, sys, time
 import urllib.request, urllib.error
 from pathlib import Path
 
@@ -85,7 +85,7 @@ def check_http_headers(url: str) -> dict:
     wanted = ["strict-transport-security", "content-security-policy", "x-frame-options",
               "x-content-type-options", "referrer-policy", "permissions-policy"]
     try:
-        req = urllib.request.Request(url, headers={"User-Agent": "QodoraDefenseLab/1.0"})
+        req = urllib.request.Request(url, headers={"User-Agent": "QodoraDefenseLab/2.0"})
         with urllib.request.urlopen(req, timeout=8) as resp:
             headers = {k.lower(): v for k, v in resp.headers.items()}
             status = resp.status
@@ -163,7 +163,7 @@ def demo() -> dict:
     findings = len(host.get("findings", [])) + len(log_result["alerts"])
     score = max(0, min(100, host.get("hardening_score", 80) - len(log_result["alerts"]) * 10))
     report = {
-        "lab": "Qodora Cyber Defense Lab v1.0.0",
+        "lab": "Qodora Cyber Defense Lab v2.0.0",
         "identity": "Designed and developed by Shiboshree Roy",
         "generated_at": time.strftime("%Y-%m-%d %H:%M:%S"),
         "defense_score": score, "total_findings": findings,
@@ -185,6 +185,38 @@ def demo() -> dict:
     out.write_text(json.dumps(report, indent=2))
     return report
 
+def system_audit() -> dict:
+    """Real local audit: OS, listening TCP ports (netstat/ss), Python version."""
+    listening = []
+    try:
+        if platform.system() == "Windows":
+            out = subprocess.run(["netstat", "-ano", "-p", "TCP"], capture_output=True, text=True, timeout=15).stdout
+            for line in out.splitlines():
+                if "LISTENING" in line:
+                    m = re.search(r"(\d+\.\d+\.\d+\.\d+|\[::\]|::):(\d+)", line)
+                    if m:
+                        listening.append({"address": m.group(1), "port": int(m.group(2)),
+                                          "exposed": m.group(1) in ("0.0.0.0", "[::]", "::")})
+        else:
+            out = subprocess.run(["ss", "-tln"], capture_output=True, text=True, timeout=15).stdout
+            for line in out.splitlines()[1:]:
+                m = re.search(r"(\S+):(\d+)\s", line)
+                if m:
+                    listening.append({"address": m.group(1), "port": int(m.group(2)),
+                                      "exposed": m.group(1) in ("0.0.0.0", "*", "[::]")})
+    except Exception as e:
+        return {"error": str(e)}
+    seen, uniq = set(), []
+    for item in sorted(listening, key=lambda x: x["port"]):
+        key = (item["address"], item["port"])
+        if key not in seen:
+            seen.add(key); uniq.append(item)
+    exposed = [i for i in uniq if i["exposed"]]
+    return {"os": platform.platform(), "hostname": socket.gethostname(),
+            "python": platform.python_version(), "listening_count": len(uniq),
+            "listening": uniq, "exposed_on_all_interfaces": exposed,
+            "advice": "Ports on 0.0.0.0 are reachable from your LAN. Firewall/VPN-restrict SMB(445), RDP(3389), databases(3306/5432/6379/27017)."}
+
 def main():
     ap = argparse.ArgumentParser(description="Qodora Cyber Defense Lab (defensive, scope-locked)")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -198,6 +230,9 @@ def main():
     s = sub.add_parser("classify"); s.add_argument("text")
     s = sub.add_parser("ioc"); s.add_argument("text")
     sub.add_parser("demo")
+    sub.add_parser("system")
+    sub.add_parser("tools")
+    s = sub.add_parser("tool-install"); s.add_argument("tool_id")
     args = ap.parse_args()
     if args.cmd == "scan-host":
         ports = [int(p) for p in args.ports.split(",") if p.strip()] or None
@@ -212,6 +247,11 @@ def main():
         result = typosquat_check(args.domain, trusted)
     elif args.cmd == "classify": result = NaiveBayes().train(TRAINING_SAMPLES).predict(args.text)
     elif args.cmd == "ioc": result = extract_iocs(args.text)
+    elif args.cmd == "system": result = system_audit()
+    elif args.cmd == "tools":
+        from tools_manager import tools_status; result = tools_status()
+    elif args.cmd == "tool-install":
+        from tools_manager import install_tool; result = install_tool(args.tool_id)
     else: result = demo()
     print(json.dumps(result, indent=2))
 
