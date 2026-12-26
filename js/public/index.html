@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QODORA CYBER DEFENSE LAB — SOC TERMINAL</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#020604;color:#33ff99;font-family:Consolas,Menlo,monospace;overflow-x:hidden}
+#matrix{position:fixed;inset:0;opacity:.16;z-index:0}
+.wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:22px}
+h1{font-size:clamp(24px,4vw,44px);letter-spacing:3px;margin:6px 0;text-shadow:0 0 18px #00ff88}
+.sub{color:#9dffd0}.red{color:#ff3860}.amber{color:#ffcc00}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:18px}
+.card{background:rgba(0,25,14,.82);border:1px solid #00ff88;border-radius:10px;padding:16px;box-shadow:0 0 24px rgba(0,255,136,.18)}
+.card h2{font-size:15px;letter-spacing:2px;margin:0 0 10px;color:#ccffe6}
+.big{font-size:56px;font-weight:bold;text-shadow:0 0 20px #00ff88}
+button{background:#00331c;color:#33ff99;border:1px solid #00ff88;padding:13px 22px;font-family:inherit;font-size:16px;letter-spacing:2px;cursor:pointer;border-radius:8px}
+button:hover{background:#00ff88;color:#021208}
+input{width:100%;background:#021208;color:#33ff99;border:1px solid #00aa66;padding:11px;font-family:inherit;border-radius:6px}
+#terminal{background:#000;border:1px solid #00ff88;border-radius:10px;padding:16px;height:260px;overflow:auto;white-space:pre-wrap;margin-top:16px}
+.bar{height:12px;background:#063;border-radius:6px;overflow:hidden}.bar>div{height:100%;background:linear-gradient(90deg,#00ff88,#ccff00);width:0;transition:width 1s}
+li{margin:5px 0}.blink{animation:b 1s steps(2) infinite}@keyframes b{50%{opacity:0}}
+</style></head><body>
+<canvas id="matrix"></canvas>
+<div class="wrap">
+<div class="sub">● SYSTEM ONLINE <span class="blink">▮</span> &nbsp; SCOPE-LOCKED DEFENSIVE LAB &nbsp;|&nbsp; AUTHORIZED TARGETS ONLY</div>
+<h1>QODORA CYBER DEFENSE LAB</h1>
+<div class="sub">Hollywood SOC terminal — real scans, real algorithms. Rust + Python + C# + JavaScript + Ruby.<br>Designed and developed by Shiboshree Roy.</div>
+<p><button id="run">▶ RUN DEFENSE SCAN</button></p>
+<div class="grid">
+ <div class="card"><h2>DEFENSE SCORE</h2><div class="big" id="score">--</div><div class="bar"><div id="scorebar"></div></div><p id="findings">Press RUN DEFENSE SCAN</p></div>
+ <div class="card"><h2>OPEN PORTS — THIS MACHINE (REAL)</h2><ul id="ports"><li>not scanned yet</li></ul></div>
+ <div class="card"><h2>THREAT ALERTS</h2><ul id="alerts"><li>none yet</li></ul></div>
+ <div class="card"><h2>RISK PROPAGATION GRAPH</h2><ul id="risk"><li>—</li></ul></div>
+ <div class="card"><h2>ALGORITHMS ACTIVE</h2><ul id="algos"><li>—</li></ul></div>
+ <div class="card"><h2>PHISHING MESSAGE CHECK (NAIVE BAYES)</h2>
+   <input id="msg" placeholder="Paste a suspicious message...">
+   <p><button id="check">CHECK MESSAGE</button></p><p id="msgresult"></p></div>
+</div>
+<div id="terminal">[QODORA SOC] terminal ready. Awaiting scan command...</div>
+<p class="sub">Defensive use only: scan localhost, your LAN lab, or targets listed as authorized in config/scope.json. Never scan systems you do not own or lack written permission to test.</p>
+</div>
+<script>
+// Matrix rain
+const c=document.getElementById('matrix'),x=c.getContext('2d');let cols,drops;
+function size(){c.width=innerWidth;c.height=innerHeight;cols=Math.floor(c.width/16);drops=Array(cols).fill(0)}size();addEventListener('resize',size);
+setInterval(()=>{x.fillStyle='rgba(2,6,4,.08)';x.fillRect(0,0,c.width,c.height);x.fillStyle='#00ff88';x.font='15px monospace';
+drops.forEach((y,i)=>{x.fillText('01<>{}#$ABCDEF'[Math.floor(Math.random()*14)],i*16,y*16);drops[i]=y*16>c.height&&Math.random()>.976?0:y+1})},50);
+
+const term=document.getElementById('terminal');
+function log(s){term.textContent+='\n'+s;term.scrollTop=term.scrollHeight}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+
+async function scan(){
+  const lines=['[SCAN] scope check: 127.0.0.1 = localhost lab target ✓','[SCAN] TCP connect scan on common ports...',
+   '[ALGO] Shannon entropy + chi-square randomness','[ALGO] Bloom filter IOC lookup (double hashing)',
+   '[ALGO] EWMA + z-score anomaly detection on logs','[ALGO] sliding-window brute-force detection',
+   '[ALGO] Levenshtein + homoglyph typosquat check','[ALGO] Naive Bayes threat classification',
+   '[ALGO] damped risk-propagation graph','[REPORT] compiling defense score...'];
+  for(const l of lines){log(l);await sleep(260)}
+  const r=await fetch('/api/run-demo',{method:'POST'});const d=await r.json();
+  if(d.error){log('[ERROR] '+d.error);return}
+  document.getElementById('score').textContent=d.defense_score+'/100';
+  document.getElementById('scorebar').style.width=d.defense_score+'%';
+  document.getElementById('findings').textContent=d.total_findings+' finding(s) • '+d.generated_at;
+  document.getElementById('ports').innerHTML=(d.host_scan.open_ports.length?d.host_scan.open_ports.map(p=>`<li>${p.port}/tcp — ${p.service}</li>`).join(''):'<li>none open on checked ports ✓</li>');
+  const alerts=[...(d.host_scan.findings||[]).map(f=>`<li class="red">HIGH port ${f.port}: ${f.issue}</li>`),
+    ...(d.log_analysis.alerts||[]).map(a=>`<li class="amber">${a.type} from ${a.source_ip} (${a.failed_in_window} failures)</li>`)];
+  document.getElementById('alerts').innerHTML=alerts.length?alerts.join(''):'<li>no alerts ✓</li>';
+  document.getElementById('risk').innerHTML=Object.entries(d.risk_propagation).map(([k,v])=>`<li>${k}: <b>${v}</b></li>`).join('');
+  document.getElementById('algos').innerHTML=d.algorithms_used.map(a=>`<li>${a}</li>`).join('');
+  log('[DONE] defense score '+d.defense_score+'/100 — full report saved to data/report.json');
+}
+document.getElementById('run').onclick=scan;
+document.getElementById('check').onclick=async()=>{
+  const text=document.getElementById('msg').value.trim();if(!text)return;
+  const r=await fetch('/api/classify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text})});
+  const d=await r.json();
+  document.getElementById('msgresult').innerHTML='Verdict: <b>'+d.label+'</b> ('+Math.round(d.confidence*100)+'% confidence)';
+  log('[CLASSIFY] "'+text.slice(0,60)+'" -> '+d.label+' '+Math.round(d.confidence*100)+'%');
+};
+</script></body></html>
