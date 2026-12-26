@@ -1,14 +1,18 @@
-# Recommended real-world defense tools (install separately, all free)
+# Defense Tools Arsenal (v2.0.0)
 
-Core lab needs none of these. Add them as you grow:
+All 20 tools are in `config/tools.json` with verified official winget IDs.
+The SOC dashboard detects what is installed on your machine; missing tools
+install with one click (INSTALL button / INSTALL ALL / `install-tools.bat`).
+Install is allowlist-only — no arbitrary commands.
 
-- **Wireshark** — packet capture/analysis on your own network.
-- **Nmap** — deep port/service scanning of your own/authorized systems.
-- **OWASP ZAP** — web app security testing against your own sites / DVWA / Juice Shop.
-- **Sysinternals (Autoruns, Process Explorer)** — Windows persistence/process audit.
-- **Have I Been Pwned** — check if your email appeared in breaches.
-- **Bitwarden** — password manager + MFA everywhere.
-- **Fail2ban / Windows Firewall rules** — block brute-force sources found in logs.
-- **VirusTotal** — check suspicious file hashes (never upload private/client files).
+Network: Wireshark, Nmap, WireGuard, PuTTY
+Web security (authorized targets only): OWASP ZAP, Burp Suite Community
+Windows forensics: Sysinternals Suite
+Antimalware / malware research: ClamAV, YARA-X, FLOSS
+Crypto/passwords: OpenSSL, KeePass
+Lab/dev: Docker Desktop, Git, VS Code
+Runtimes: Python 3.12, Node.js LTS, Ruby 3.3, Rust, .NET SDK 8
 
-Rule: every tool above is for systems you own or have written permission to test.
+Rule: every tool is for systems you own or have written permission to test.
+Windows may show UAC prompts during install — approve them.
+After installing, restart the lab so PATH refreshes, then re-check the arsenal.
