@@ -6,7 +6,7 @@ so there is **no pip / npm / gem / cargo / NuGet install** to break.
 
 Designed and developed by **Shiboshree Roy**.
 
-![Real output — live defense scan](docs/output.png)
+![Real output v2.0.0 — black-hat theme SOC, tools arsenal, terminal](docs/output.png)
 
 ## Quick start (Windows)
 1. Double-click `install.bat` — installs only missing runtimes via winget
