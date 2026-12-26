@@ -1,10 +1,12 @@
-# Qodora Cyber Defense Lab v1.0.0
+# Qodora Cyber Defense Lab v2.0.0
 
-**Hollywood SOC terminal. Real defensive scans. Real complex algorithms.**
+**Black-hat theme, white-hat defense. Professional SOC terminal, real defensive scans, real complex algorithms, real tools arsenal with one-click install.**
 Rust + Python + C# + JavaScript + Ruby — every module is standard-library only,
 so there is **no pip / npm / gem / cargo / NuGet install** to break.
 
 Designed and developed by **Shiboshree Roy**.
+
+![Real output — live defense scan](docs/output.png)
 
 ## Quick start (Windows)
 1. Double-click `install.bat` — installs only missing runtimes via winget
@@ -13,6 +15,13 @@ Designed and developed by **Shiboshree Roy**.
 3. Double-click `run.bat` — browser opens the SOC terminal at
    `http://127.0.0.1:7331`
 4. Click **RUN DEFENSE SCAN**.
+5. **Tools Arsenal**: every defense tool is detected on your machine;
+   missing tools have a one-click **INSTALL** button, or use
+   **INSTALL ALL MISSING TOOLS** / `install-tools.bat` (winget, official IDs;
+   Windows may show UAC prompts).
+6. **Terminal**: type `help` — `scan`, `system`, `tools`, `install nmap`,
+   `classify ...`, `domain paypa1.com`, `ioc ...`, `headers <url>`,
+   `tls <host>`, `scan-host <host>`.
 
 Linux/macOS: `./install.sh` then `./run.sh`
 
@@ -25,6 +34,8 @@ Linux/macOS: `./install.sh` then `./run.sh`
 | `rust/src/main.rs` | Rust | Fast file analyzer: entropy, chi-square, histogram, indicator strings |
 | `csharp/Program.cs` | C# | System audit: listening TCP ports, process count, flagged remote-access processes, SHA-256 |
 | `ruby/report.rb` | Ruby | Rule engine: weighted findings → priority actions → executive report |
+| `config/tools.json` + `python/tools_manager.py` | Python | 20-tool defense arsenal: detect installed/missing, allowlist-only one-click install (winget/apt/brew) |
+| `install-tools.bat` | Windows | One-click install of the full tools arsenal via winget |
 | `docker-compose.yml` | Docker | Optional intentionally-vulnerable practice targets (DVWA + Juice Shop), bound to 127.0.0.1 only |
 
 ## CLI examples
