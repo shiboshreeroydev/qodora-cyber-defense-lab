@@ -1,0 +1,13 @@
+# OPTIONAL intentionally-vulnerable practice targets for YOUR OWN lab only.
+# Bound to 127.0.0.1 - never expose these to the internet.
+# Start:  docker compose up -d      Stop: docker compose down
+# Then practice defense + authorized testing against http://127.0.0.1:8081 and :3000
+services:
+  dvwa:
+    image: vulnerables/web-dvwa
+    ports:
+      - "127.0.0.1:8081:80"
+  juice-shop:
+    image: bkimminich/juice-shop
+    ports:
+      - "127.0.0.1:3000:3000"
